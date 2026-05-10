@@ -21,10 +21,25 @@ import { errorMiddleware } from "./middleware/error.middleware.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+  "http://localhost:3000",
+  "https://traveloop-trip-planner.vercel.app",
+  ...(process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean)
+    : []),
+]);
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: (origin, callback) => {
+      // Allow non-browser requests (no Origin header) and configured frontends.
+      if (!origin || allowedOrigins.has(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   }),
 );
@@ -55,6 +70,10 @@ app.get('/', (req, res) => {
   res.send('Traveloop API is running');
 });
 
-app.listen(PORT, () => {
-  console.log(`Traveloop API listening on port ${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Traveloop API listening on port ${PORT}`);
+  });
+}
+
+export default app;
