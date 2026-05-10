@@ -1,7 +1,14 @@
 import { Link } from "react-router-dom";
-import { CalendarRange, MapPinned, MoreVertical, Pencil, Trash2, Eye } from "lucide-react";
-import { Card } from "@/components/ui/card.jsx";
+import {
+  ArrowRight,
+  CalendarDays,
+  DollarSign,
+  MoreVertical,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button.jsx";
+import { AppImage } from "@/components/common/AppImage.jsx";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,62 +16,118 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu.jsx";
-import { formatDateRange, formatMoney, sumTripSpend } from "@/lib/utils.js";
+import { cn, formatMoney, sumTripSpend } from "@/lib/utils.js";
 
-function fallbackCover() {
-  return "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&q=80";
+function formatTripDateRange(start, end) {
+  if (!start || !end) return "";
+  const s = new Date(start);
+  const e = new Date(end);
+  const opts = { month: "short", day: "numeric" };
+  return `${s.toLocaleDateString(undefined, opts)} → ${e.toLocaleDateString(undefined, opts)}`;
 }
 
-export function TripCard({ trip, onDelete }) {
-  const img = trip.coverImage || fallbackCover();
-  const spend = sumTripSpend(trip);
+export function TripCard({ trip, onDelete, className }) {
+  const img = trip.coverImage?.trim();
   const stops = trip.stops?.length ?? 0;
+  const budget =
+    trip.totalBudget != null && trip.totalBudget !== ""
+      ? Number(trip.totalBudget)
+      : sumTripSpend(trip);
+  const isPublic = Boolean(trip.isPublic);
 
   return (
-    <Card className="group overflow-hidden border-border-soft bg-surface p-0 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-light hover:shadow-card-hover">
-      <div className="relative h-44 w-full overflow-hidden">
-        <img src={img} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-        <div className="absolute bottom-3 left-4 right-4 flex items-start justify-between gap-2">
-          <div>
-            <p className="text-lg font-semibold text-white drop-shadow">{trip.name}</p>
-            <p className="mt-1 flex items-center gap-2 text-xs text-white/90">
-              <CalendarRange className="h-3.5 w-3.5 text-amber-warm" />
-              {formatDateRange(trip.startDate, trip.endDate)}
-            </p>
-          </div>
+    <article
+      className={cn(
+        "card group grid w-full min-h-[360px] cursor-pointer grid-rows-[200px_1fr] overflow-hidden",
+        className,
+      )}
+    >
+      <div className="relative h-[200px] min-h-[200px] w-full overflow-hidden">
+        <AppImage
+          type="trip"
+          src={img || undefined}
+          alt={trip.name || "Trip"}
+          tripId={trip.id}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          wrapperClassName="absolute inset-0 h-full w-full"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+
+        <div className="absolute left-3 right-3 top-3 flex justify-between gap-2">
+          {isPublic ? (
+            <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-amber-600 shadow-sm backdrop-blur">
+              🌐 Public
+            </span>
+          ) : (
+            <span />
+          )}
+          <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-[#2d6a4f] shadow-sm backdrop-blur">
+            {stops} {stops === 1 ? "stop" : "stops"}
+          </span>
+        </div>
+
+        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-black/50 to-transparent" />
+        <div className="absolute bottom-3 left-4 right-4 truncate text-base font-semibold text-white">
+          {trip.name}
+        </div>
+      </div>
+
+      <div className="flex flex-col p-4">
+        <div className="flex items-center gap-2 text-sm text-stone-500">
+          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-stone-400" strokeWidth={2} />
+          {formatTripDateRange(trip.startDate, trip.endDate)}
+        </div>
+
+        <div className="mt-2 flex flex-wrap items-baseline gap-2">
+          <DollarSign className="h-4 w-4 shrink-0 text-green-600" strokeWidth={2} />
+          <span className="font-semibold text-green-700">{formatMoney(budget)}</span>
+          <span className="text-xs text-stone-400">estimated</span>
+        </div>
+
+        <div className="my-3 border-t border-stone-100" />
+
+        <div className="mt-auto flex items-center justify-between gap-2">
+          <Button asChild variant="soft" size="sm" className="shrink-0 font-semibold shadow-sm">
+            <Link to={`/trips/${trip.id}`} className="gap-1.5" onClick={(e) => e.stopPropagation()}>
+              View trip
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
+            </Link>
+          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="icon" variant="ghost" className="h-9 w-9 bg-white/90 text-ink hover:bg-white">
+              <Button
+                type="button"
+                size="icon"
+                variant="outline"
+                className="h-11 w-11 shrink-0 border-stone-300 text-[#374151]"
+                aria-label="Trip actions"
+              >
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <Link to={`/trips/${trip.id}`} className="flex items-center gap-2">
-                  <Eye className="h-4 w-4" /> View
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to={`/trips/${trip.id}/edit`} className="flex items-center gap-2">
+            <DropdownMenuContent align="end" className="rounded-xl border border-stone-200 p-1 shadow-lg">
+              <DropdownMenuItem asChild className="rounded-lg px-3 py-2">
+                <Link to={`/trips/${trip.id}/edit`} className="flex cursor-pointer items-center gap-2 text-sm">
                   <Pencil className="h-4 w-4" /> Edit
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-coral focus:text-coral-deep" onClick={() => onDelete?.(trip)}>
-                <Trash2 className="mr-2 h-4 w-4" /> Delete
-              </DropdownMenuItem>
+              {onDelete ? (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="rounded-lg px-3 py-2 text-[#e76f51] focus:text-[#e76f51]"
+                    onClick={() => onDelete(trip)}
+                  >
+                    <span className="flex items-center gap-2 text-sm">
+                      <Trash2 className="h-4 w-4" /> Delete
+                    </span>
+                  </DropdownMenuItem>
+                </>
+              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </div>
-      <div className="flex items-center justify-between bg-white px-5 pb-5 pt-4 text-sm">
-        <span className="flex items-center gap-2 text-muted-soft">
-          <MapPinned className="h-4 w-4 text-brand" />
-          {stops} stop{stops === 1 ? "" : "s"}
-        </span>
-        <span className="font-semibold text-brand">{formatMoney(spend)} est.</span>
-      </div>
-    </Card>
+    </article>
   );
 }

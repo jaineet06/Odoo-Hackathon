@@ -32,9 +32,9 @@ function tripStatus(t) {
 
 function budgetBucket(t) {
   const spend = sumTripSpend(t);
-  if (spend < 500) return "Under $500";
-  if (spend <= 2000) return "$500 — $2,000";
-  return "$2,000+";
+  if (spend < 50000) return "Under ₹50,000";
+  if (spend <= 200000) return "₹50,000 — ₹2,00,000";
+  return "₹2,00,000+";
 }
 
 export default function TripList() {
@@ -66,7 +66,10 @@ export default function TripList() {
       const g = {};
       for (const t of filtered) {
         const d = new Date(t.startDate);
-        const key = `${d.toLocaleString(undefined, { month: "long", year: "numeric" })}`;
+        const key = `${d.toLocaleString(undefined, {
+          month: "long",
+          year: "numeric",
+        })}`;
         if (!g[key]) g[key] = [];
         g[key].push(t);
       }
@@ -80,7 +83,7 @@ export default function TripList() {
       return ordered;
     }
     if (groupBy === "budget") {
-      const g = { "Under $500": [], "$500 — $2,000": [], "$2,000+": [] };
+      const g = { "Under ₹50,000": [], "₹50,000 — ₹2,00,000": [], "₹2,00,000+": [] };
       for (const t of filtered) {
         g[budgetBucket(t)].push(t);
       }
@@ -92,7 +95,10 @@ export default function TripList() {
   const sectionKeys = Object.keys(grouped);
 
   function toggleSection(key) {
-    setOpenSections((prev) => ({ ...prev, [key]: prev[key] === false ? true : !prev[key] }));
+    setOpenSections((prev) => ({
+      ...prev,
+      [key]: prev[key] === false ? true : !prev[key],
+    }));
   }
 
   useEffect(() => {
@@ -123,7 +129,10 @@ export default function TripList() {
 
   return (
     <div className="animate-fade-up space-y-8">
-      <PageHeader title="My Trips" description="Browse, edit, and manage every adventure.">
+      <PageHeader
+        title="My Trips"
+        description="Browse, edit, and manage every adventure."
+      >
         <Button asChild>
           <Link to="/trips/create" className="inline-flex items-center gap-2">
             <Plus className="h-4 w-4" /> New trip
@@ -144,7 +153,7 @@ export default function TripList() {
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-soft">Group by</span>
           <Select value={groupBy} onValueChange={setGroupBy}>
-            <SelectTrigger className="w-[200px] rounded-xl border-stone-200 bg-white">
+            <SelectTrigger className="w-[200px] rounded-xl border-stone-200 bg-white text-black">
               <SelectValue placeholder="Group" />
             </SelectTrigger>
             <SelectContent>
@@ -168,15 +177,23 @@ export default function TripList() {
           icon={Plane}
           title={q ? "No matching trips" : "No trips yet"}
           description={
-            q ? "Try another search term." : "Create your first itinerary to see it listed here."
+            q
+              ? "Try another search term."
+              : "Create your first itinerary to see it listed here."
           }
           actionLabel={q ? undefined : "Create trip"}
-          onAction={q ? undefined : () => (window.location.href = "/trips/create")}
+          onAction={
+            q ? undefined : () => (window.location.href = "/trips/create")
+          }
         />
       ) : groupBy === "none" ? (
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((t) => (
-            <TripCard key={t.id} trip={t} onDelete={() => setPendingDelete(t)} />
+            <TripCard
+              key={t.id}
+              trip={t}
+              onDelete={() => setPendingDelete(t)}
+            />
           ))}
         </div>
       ) : (
@@ -195,7 +212,11 @@ export default function TripList() {
                   onClick={() => toggleSection(key)}
                 >
                   <span className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
-                    {open ? <ChevronDown className="h-5 w-5 text-brand" /> : <ChevronRight className="h-5 w-5 text-brand" />}
+                    {open ? (
+                      <ChevronDown className="h-5 w-5 text-brand" />
+                    ) : (
+                      <ChevronRight className="h-5 w-5 text-brand" />
+                    )}
                     {key}
                     <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand">
                       {list.length}
@@ -213,7 +234,11 @@ export default function TripList() {
                     >
                       <div className="grid gap-6 p-4 sm:grid-cols-2 xl:grid-cols-3">
                         {list.map((t) => (
-                          <TripCard key={t.id} trip={t} onDelete={() => setPendingDelete(t)} />
+                          <TripCard
+                            key={t.id}
+                            trip={t}
+                            onDelete={() => setPendingDelete(t)}
+                          />
                         ))}
                       </div>
                     </motion.div>

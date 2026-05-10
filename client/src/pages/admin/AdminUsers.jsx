@@ -15,6 +15,7 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog.jsx";
 import { Skeleton } from "@/components/ui/skeleton.jsx";
 import api, { unwrap } from "@/lib/api.js";
 import { useFetch } from "@/hooks/useFetch.js";
+import { AppImage } from "@/components/common/AppImage.jsx";
 
 export default function AdminUsers() {
   const [q, setQ] = useState("");
@@ -122,13 +123,12 @@ export default function AdminUsers() {
             {filtered.map((u) => (
               <tr key={u.id} className="border-t border-stone-100">
                 <td className="px-4 py-3">
-                  <img
-                    src={
-                      u.avatar ||
-                      `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || "?")}&background=52b788&color=fff`
-                    }
-                    alt=""
+                  <AppImage
+                    type="avatar"
+                    src={u.avatar || undefined}
+                    alt={u.name || "User"}
                     className="h-9 w-9 rounded-full object-cover"
+                    wrapperClassName="h-9 w-9 rounded-full"
                   />
                 </td>
                 <td className="px-4 py-3 font-medium text-ink">{u.name}</td>

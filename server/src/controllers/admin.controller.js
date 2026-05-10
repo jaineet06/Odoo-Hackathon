@@ -26,3 +26,18 @@ export const deleteUser = asyncHandler(async (req, res) => {
   await adminService.deleteUserAdmin(Number(req.params.id));
   return sendSuccess(res, { deleted: true });
 });
+
+export const listCommunityPosts = asyncHandler(async (req, res) => {
+  const posts = await adminService.listCommunityPostsAdmin();
+  return sendSuccess(res, posts);
+});
+
+export const deleteCommunityPost = asyncHandler(async (req, res) => {
+  await adminService.deleteCommunityPostAdmin(Number(req.params.id));
+  return sendSuccess(res, { deleted: true });
+});
+
+export const pinCommunityPost = asyncHandler(async (req, res) => {
+  const post = await adminService.pinCommunityPostAdmin(Number(req.params.id), req.body.isPinned);
+  return sendSuccess(res, post);
+});

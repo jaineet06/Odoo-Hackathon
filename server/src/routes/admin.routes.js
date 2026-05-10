@@ -23,6 +23,15 @@ router.patch(
 
 router.delete("/users/:id", adminController.deleteUser);
 
+router.get("/posts", adminController.listCommunityPosts);
+router.delete("/posts/:id", adminController.deleteCommunityPost);
+router.patch(
+  "/posts/:id/pin",
+  [body("isPinned").isBoolean()],
+  validate,
+  adminController.pinCommunityPost,
+);
+
 router.get("/cities", cityController.listAllCitiesAdmin);
 router.put(
   "/cities/:id",

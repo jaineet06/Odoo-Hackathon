@@ -46,6 +46,8 @@ export async function createCity(payload) {
       costIndex: payload.costIndex != null ? Number(payload.costIndex) : 1,
       popularity: payload.popularity != null ? Number(payload.popularity) : 0,
       imageUrl: payload.imageUrl ?? null,
+      latitude: payload.latitude != null && payload.latitude !== "" ? Number(payload.latitude) : null,
+      longitude: payload.longitude != null && payload.longitude !== "" ? Number(payload.longitude) : null,
     },
   });
 }
@@ -58,6 +60,12 @@ export async function updateCity(cityId, payload) {
   if (payload.costIndex !== undefined) data.costIndex = Number(payload.costIndex);
   if (payload.popularity !== undefined) data.popularity = Number(payload.popularity);
   if (payload.imageUrl !== undefined) data.imageUrl = payload.imageUrl;
+  if (payload.latitude !== undefined) {
+    data.latitude = payload.latitude != null && payload.latitude !== "" ? Number(payload.latitude) : null;
+  }
+  if (payload.longitude !== undefined) {
+    data.longitude = payload.longitude != null && payload.longitude !== "" ? Number(payload.longitude) : null;
+  }
 
   return prisma.city.update({
     where: { id: cityId },
@@ -68,4 +76,59 @@ export async function updateCity(cityId, payload) {
 export async function deleteCity(cityId) {
   await prisma.city.delete({ where: { id: cityId } });
   return { ok: true };
+}
+
+export async function getCityDetail(cityId) {
+  const id = Number(cityId);
+  const city = await prisma.city.findUnique({
+    where: { id },
+    include: {
+      activities: {
+        orderBy: { name: "asc" },
+        include: {
+          city: { select: { id: true, name: true, country: true } },
+        },
+      },
+    },
+  });
+
+  if (!city) {
+    const err = new Error("City not found");
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const [tripsVisited, postCount] = await Promise.all([
+    prisma.trip.findMany({
+      where: {
+        isPublic: true,
+        stops: { some: { cityId: id } },
+      },
+      take: 6,
+      orderBy: { startDate: "desc" },
+      include: {
+        user: { select: { id: true, name: true, avatar: true } },
+        stops: {
+          where: { cityId: id },
+          take: 1,
+          include: { city: { select: { id: true, name: true, country: true } } },
+        },
+      },
+    }),
+    prisma.post.count({
+      where: {
+        OR: [
+          { title: { contains: city.name, mode: "insensitive" } },
+          { content: { contains: city.name, mode: "insensitive" } },
+          { tags: { some: { tag: { name: { equals: city.name, mode: "insensitive" } } } } },
+        ],
+      },
+    }),
+  ]);
+
+  return {
+    ...city,
+    tripsVisited,
+    postCount,
+  };
 }

@@ -1,6 +1,8 @@
 import { prisma } from "../config/db.js";
 import { hashPassword } from "./auth.service.js";
 import bcrypt from "bcryptjs";
+import { sendEmail } from "../config/brevo.js";
+import { passwordChangedEmail } from "../utils/emailTemplates.js";
 
 const profileSelect = {
   id: true,
@@ -11,6 +13,8 @@ const profileSelect = {
   phone: true,
   country: true,
   city: true,
+  bio: true,
+  location: true,
   createdAt: true,
 };
 
@@ -65,6 +69,8 @@ export async function updateProfile(userId, payload) {
   if (payload.phone !== undefined) data.phone = payload.phone;
   if (payload.country !== undefined) data.country = payload.country;
   if (payload.city !== undefined) data.city = payload.city;
+  if (payload.bio !== undefined) data.bio = payload.bio;
+  if (payload.location !== undefined) data.location = payload.location;
 
   const user = await prisma.user.update({
     where: { id: userId },
@@ -92,6 +98,8 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
     where: { id: userId },
     data: { password: hashed },
   });
+  const mail = passwordChangedEmail(user.name);
+  void sendEmail(user.email, mail.subject, mail.html);
   return { ok: true };
 }
 

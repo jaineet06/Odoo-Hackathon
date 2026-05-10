@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma } from "../config/db.js";
+import { sendEmail } from "../config/brevo.js";
+import { welcomeEmail } from "../utils/emailTemplates.js";
 
 const SALT_ROUNDS = 12;
 
@@ -39,6 +41,8 @@ export async function registerUser(payload) {
     select: userSelect,
   });
   const token = signToken(user.id);
+  const mail = welcomeEmail(user.name);
+  void sendEmail(user.email, mail.subject, mail.html);
   return { user, token };
 }
 

@@ -17,7 +17,7 @@ export function EmptyState({ icon: Icon, title, description, actionLabel, onActi
       <h3 className="text-lg font-semibold text-ink">{title}</h3>
       {description ? <p className="mt-2 max-w-md text-sm text-muted-soft">{description}</p> : null}
       {actionLabel && onAction ? (
-        <Button className="mt-6" onClick={onAction}>
+        <Button type="button" variant="primary" size="md" className="mt-6" onClick={onAction}>
           {actionLabel}
         </Button>
       ) : null}

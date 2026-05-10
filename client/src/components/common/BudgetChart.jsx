@@ -11,6 +11,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { ACTIVITY_TYPE_META } from "@/lib/constants.js";
+import { formatMoney } from "@/lib/utils.js";
 
 const TYPE_ORDER = [
   "TRANSPORT",
@@ -75,7 +76,7 @@ export function BudgetChart({ breakdown, byStop }) {
                   borderRadius: "12px",
                   color: "#e2e8f0",
                 }}
-                formatter={(value) => [`$${Number(value).toFixed(0)}`, "Total"]}
+                formatter={(value) => [formatMoney(value), "Total"]}
               />
               <Bar dataKey="total" fill="#6366f1" radius={[6, 6, 0, 0]} />
             </BarChart>

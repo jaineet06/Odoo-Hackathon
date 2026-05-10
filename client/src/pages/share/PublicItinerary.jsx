@@ -15,6 +15,7 @@ import api, { unwrap } from "@/lib/api.js";
 import { useAuth } from "@/hooks/useAuth.js";
 import { useFetch } from "@/hooks/useFetch.js";
 import { formatDateRange, formatMoney } from "@/lib/utils.js";
+import { AppImage } from "@/components/common/AppImage.jsx";
 
 export default function PublicItinerary() {
   const { tripId } = useParams();
@@ -73,18 +74,23 @@ export default function PublicItinerary() {
   const total = trip.budgetSummary?.total ?? 0;
 
   return (
-    <div className="min-h-screen bg-page px-4 py-10 text-ink">
+    <div className="page-enter min-h-screen bg-page px-4 py-10 text-ink">
       <div className="mx-auto max-w-5xl space-y-8">
         <div className="relative overflow-hidden rounded-[20px] border border-stone-200 bg-white shadow-card">
-          <div
-            className="h-56 w-full bg-cover bg-center"
-            style={{
-              backgroundImage: `linear-gradient(120deg, rgba(45,106,79,0.45), transparent), url(${
-                trip.coverImage ||
-                "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600&q=80"
-              })`,
-            }}
-          />
+          <div className="relative h-56 w-full">
+            <AppImage
+              type="trip"
+              src={trip.coverImage || undefined}
+              alt={trip.name}
+              tripId={trip.id}
+              className="h-full w-full object-cover"
+              wrapperClassName="absolute inset-0 h-full w-full"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-br from-[#2d6a4f]/45 via-transparent to-transparent"
+              aria-hidden
+            />
+          </div>
           <div className="space-y-4 p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>

@@ -24,15 +24,25 @@ import {
 } from "@/components/ui/select.jsx";
 import api, { unwrap } from "@/lib/api.js";
 import { useFetch } from "@/hooks/useFetch.js";
+import { formatMoney } from "@/lib/utils.js";
 
-const TYPES = ["ALL", "SIGHTSEEING", "FOOD", "ADVENTURE", "SHOPPING", "TRANSPORT", "STAY", "OTHER"];
+const TYPES = [
+  "ALL",
+  "SIGHTSEEING",
+  "FOOD",
+  "ADVENTURE",
+  "SHOPPING",
+  "TRANSPORT",
+  "STAY",
+  "OTHER",
+];
 
 function activityCostBucket(a) {
   const c = Number(a.cost) || 0;
   if (c <= 0) return "Free";
-  if (c < 20) return "Under $20";
-  if (c <= 100) return "$20 — $100";
-  return "$100+";
+  if (c < 2000) return "Under ₹2,000";
+  if (c <= 10000) return "₹2,000 — ₹10,000";
+  return "₹10,000+";
 }
 
 function durationBucket(a) {
@@ -45,7 +55,7 @@ function durationBucket(a) {
 
 export default function ActivitySearch() {
   const [tab, setTab] = useState("ALL");
-  const [costRange, setCostRange] = useState([0, 500]);
+  const [costRange, setCostRange] = useState([0, 20000]);
   const [groupBy, setGroupBy] = useState("none");
   const [openSections, setOpenSections] = useState({});
   const [picker, setPicker] = useState(null);
@@ -66,7 +76,7 @@ export default function ActivitySearch() {
 
   const selectedTrip = useMemo(
     () => (trips || []).find((t) => String(t.id) === tripId),
-    [trips, tripId],
+    [trips, tripId]
   );
 
   const fetchStops = useCallback(async () => {
@@ -122,7 +132,7 @@ export default function ActivitySearch() {
       await unwrap(
         api.post(`/stops/${stopId}/activities`, {
           activityId: picker.id,
-        }),
+        })
       );
       toast.success("Linked to stop");
       setPicker(null);
@@ -145,15 +155,15 @@ export default function ActivitySearch() {
       <div className="rounded-[20px] border border-stone-200 bg-white p-4 shadow-card">
         <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-soft">
           <Filter className="h-4 w-4 text-brand" />
-          Cost range (USD)
-          <span className="font-mono text-ink">
-            ${costRange[0]} — ${costRange[1]}
+          Cost range (INR)
+          <span className="tabular-nums text-ink">
+            {formatMoney(costRange[0])} — {formatMoney(costRange[1])}
           </span>
         </div>
         <Slider
           min={0}
-          max={800}
-          step={10}
+          max={50000}
+          step={500}
           value={costRange}
           onValueChange={setCostRange}
           className="max-w-xl"
@@ -168,7 +178,9 @@ export default function ActivitySearch() {
               type="button"
               size="sm"
               variant={tab === t ? "default" : "ghost"}
-              className={tab === t ? "rounded-xl" : "rounded-xl text-muted-soft"}
+              className={
+                tab === t ? "rounded-xl" : "rounded-xl text-muted-soft"
+              }
               onClick={() => setTab(t)}
             >
               {t === "ALL" ? "All" : t.charAt(0) + t.slice(1).toLowerCase()}
@@ -178,7 +190,7 @@ export default function ActivitySearch() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-soft">Group by</span>
           <Select value={groupBy} onValueChange={setGroupBy}>
-            <SelectTrigger className="w-[200px] rounded-xl border-stone-200 bg-white">
+            <SelectTrigger className="w-[200px] rounded-xl border-stone-200 bg-white text-black">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -198,11 +210,19 @@ export default function ActivitySearch() {
             <SkeletonCard />
           </div>
         ) : filtered.length === 0 ? (
-          <EmptyState icon={Filter} title="No activities" description="Relax filters or pick another type." />
+          <EmptyState
+            icon={Filter}
+            title="No activities"
+            description="Relax filters or pick another type."
+          />
         ) : groupBy === "none" ? (
           <div className="grid gap-4 lg:grid-cols-2">
             {filtered.map((a) => (
-              <ActivityCard key={a.id} activity={a} onAdd={() => setPicker(a)} />
+              <ActivityCard
+                key={a.id}
+                activity={a}
+                onAdd={() => setPicker(a)}
+              />
             ))}
           </div>
         ) : (
@@ -226,7 +246,11 @@ export default function ActivitySearch() {
                     }
                   >
                     <span className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
-                      {open ? <ChevronDown className="h-5 w-5 text-brand" /> : <ChevronRight className="h-5 w-5 text-brand" />}
+                      {open ? (
+                        <ChevronDown className="h-5 w-5 text-brand" />
+                      ) : (
+                        <ChevronRight className="h-5 w-5 text-brand" />
+                      )}
                       {key}
                       <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand">
                         {list.length}
@@ -244,7 +268,11 @@ export default function ActivitySearch() {
                       >
                         <div className="grid gap-4 p-4 lg:grid-cols-2">
                           {list.map((a) => (
-                            <ActivityCard key={a.id} activity={a} onAdd={() => setPicker(a)} />
+                            <ActivityCard
+                              key={a.id}
+                              activity={a}
+                              onAdd={() => setPicker(a)}
+                            />
                           ))}
                         </div>
                       </motion.div>
@@ -257,14 +285,21 @@ export default function ActivitySearch() {
         )}
       </div>
 
-      <Dialog open={Boolean(picker)} onOpenChange={(o) => !o && setPicker(null)}>
+      <Dialog
+        open={Boolean(picker)}
+        onOpenChange={(o) => !o && setPicker(null)}
+      >
         <DialogContent className="rounded-[20px] border-stone-200 bg-white">
           <DialogHeader>
-            <DialogTitle className="font-display">Add “{picker?.name}” to a stop</DialogTitle>
+            <DialogTitle className="font-display">
+              Add “{picker?.name}” to a stop
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-2">
-              <label className="text-xs uppercase tracking-wide text-muted-soft">Trip</label>
+              <label className="text-xs uppercase tracking-wide text-muted-soft">
+                Trip
+              </label>
               <Select
                 value={tripId}
                 onValueChange={(v) => {
@@ -285,10 +320,18 @@ export default function ActivitySearch() {
               </Select>
             </div>
             <div className="space-y-2">
-              <label className="text-xs uppercase tracking-wide text-muted-soft">Stop</label>
-              <Select value={stopId} onValueChange={setStopId} disabled={!tripId}>
+              <label className="text-xs uppercase tracking-wide text-muted-soft">
+                Stop
+              </label>
+              <Select
+                value={stopId}
+                onValueChange={setStopId}
+                disabled={!tripId}
+              >
                 <SelectTrigger className="rounded-xl border-stone-200">
-                  <SelectValue placeholder={tripId ? "Choose stop" : "Pick a trip first"} />
+                  <SelectValue
+                    placeholder={tripId ? "Choose stop" : "Pick a trip first"}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {(stops || []).map((s) => (
@@ -299,15 +342,27 @@ export default function ActivitySearch() {
                 </SelectContent>
               </Select>
               {selectedTrip && tripId && (!stops || stops.length === 0) ? (
-                <p className="text-xs text-amber-warm">This trip has no stops yet — add cities first.</p>
+                <p className="text-xs text-amber-warm">
+                  This trip has no stops yet — add cities first.
+                </p>
               ) : null}
             </div>
           </div>
           <DialogFooter>
-            <Button variant="secondary" type="button" className="rounded-xl" onClick={() => setPicker(null)}>
+            <Button
+              variant="secondary"
+              type="button"
+              className="rounded-xl"
+              onClick={() => setPicker(null)}
+            >
               Cancel
             </Button>
-            <Button type="button" disabled={busy || !stopId} className="rounded-xl" onClick={attachActivity}>
+            <Button
+              type="button"
+              disabled={busy || !stopId}
+              className="rounded-xl"
+              onClick={attachActivity}
+            >
               Link activity
             </Button>
           </DialogFooter>

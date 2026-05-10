@@ -237,7 +237,7 @@ export default function AdminActivities() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label>Cost (USD)</Label>
+                <Label>Cost (INR)</Label>
                 <Input
                   type="number"
                   value={form.cost}

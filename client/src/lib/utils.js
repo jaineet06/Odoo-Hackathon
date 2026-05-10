@@ -20,9 +20,13 @@ export function formatDateRange(start, end) {
   return `${formatDate(start)} — ${formatDate(end)}`;
 }
 
-export function formatMoney(n, currency = "USD") {
+/** Used for all money display (UI, charts, exports). */
+export const APP_CURRENCY = "INR";
+
+export function formatMoney(n, currency = APP_CURRENCY) {
   const v = Number(n) || 0;
-  return new Intl.NumberFormat(undefined, {
+  const locale = currency === "INR" ? "en-IN" : undefined;
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
@@ -38,6 +42,13 @@ export function flagEmojiForCountry(country) {
     UAE: "🇦🇪",
     Indonesia: "🇮🇩",
     Singapore: "🇸🇬",
+    Portugal: "🇵🇹",
+    Greece: "🇬🇷",
+    Morocco: "🇲🇦",
+    Italy: "🇮🇹",
+    Spain: "🇪🇸",
+    "United States": "🇺🇸",
+    "United Kingdom": "🇬🇧",
   };
   return map[country] || "🌍";
 }

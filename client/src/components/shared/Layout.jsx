@@ -4,9 +4,9 @@ import { Navbar } from "./Navbar.jsx";
 
 export function Layout() {
   return (
-    <div className="flex min-h-screen bg-page">
+    <div className="min-h-screen bg-page">
       <Sidebar />
-      <div className="flex min-h-screen flex-1 flex-col">
+      <div className="flex min-h-screen flex-col pl-[272px]">
         <Navbar />
         <main className="flex-1 overflow-auto px-5 py-8 lg:px-10">
           <Outlet />

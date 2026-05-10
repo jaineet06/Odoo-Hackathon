@@ -31,6 +31,10 @@ export default {
           "0%, 100%": { transform: "translateY(0px)" },
           "50%": { transform: "translateY(-10px)" },
         },
+        "bounce-slow": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-14px)" },
+        },
         "fade-up": {
           "0%": { opacity: "0", transform: "translateY(30px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
@@ -42,6 +46,7 @@ export default {
       },
       animation: {
         float: "float 5s ease-in-out infinite",
+        "bounce-slow": "bounce-slow 3.5s ease-in-out infinite",
         "fade-up": "fade-up 0.5s ease-out forwards",
       },
       boxShadow: {

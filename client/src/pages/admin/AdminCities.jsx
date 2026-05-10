@@ -17,6 +17,7 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog.jsx";
 import { Skeleton } from "@/components/ui/skeleton.jsx";
 import api, { unwrap } from "@/lib/api.js";
 import { useFetch } from "@/hooks/useFetch.js";
+import { AppImage } from "@/components/common/AppImage.jsx";
 
 const emptyForm = {
   name: "",
@@ -134,11 +135,13 @@ export default function AdminCities() {
             {(cities || []).map((c) => (
               <tr key={c.id} className="border-t border-stone-100">
                 <td className="px-4 py-3">
-                  {c.imageUrl ? (
-                    <img src={c.imageUrl} alt="" className="h-10 w-16 rounded-lg object-cover" />
-                  ) : (
-                    <span className="text-xs text-muted-light">—</span>
-                  )}
+                  <AppImage
+                    type="city"
+                    src={c.imageUrl || undefined}
+                    alt={c.name}
+                    className="h-10 w-16 rounded-lg object-cover"
+                    wrapperClassName="h-10 w-16 rounded-lg"
+                  />
                 </td>
                 <td className="px-4 py-3 font-medium text-ink">{c.name}</td>
                 <td className="px-4 py-3 text-muted-soft">{c.country}</td>

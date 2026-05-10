@@ -49,6 +49,7 @@ export async function getBudgetForTrip(tripId, userId) {
   let total = 0;
   const byStop = [];
   const dailySpend = {};
+  const lineItems = [];
 
   for (const stop of trip.stops) {
     let stopTotal = 0;
@@ -68,6 +69,14 @@ export async function getBudgetForTrip(tripId, userId) {
         : new Date(stop.arrivalDate);
       const key = dateKey(assignDate);
       dailySpend[key] = (dailySpend[key] || 0) + cost;
+
+      lineItems.push({
+        category: type || "OTHER",
+        activity: sa.activity.name,
+        city: stop.city.name,
+        date: key,
+        cost,
+      });
     }
     byStop.push({
       stopId: stop.id,
@@ -85,12 +94,31 @@ export async function getBudgetForTrip(tripId, userId) {
     .map(([day]) => day)
     .sort();
 
+  const sortedDayKeys = Object.keys(dailySpend).sort();
+  let cumulative = 0;
+  const dailyTimeline = sortedDayKeys.map((date) => {
+    const amount = dailySpend[date] || 0;
+    cumulative += amount;
+    return { date, amount, cumulative };
+  });
+
+  const activitiesCount = lineItems.length;
+
   return {
     total,
     avgPerDay,
     breakdown,
     byStop,
     overBudgetDays,
+    lineItems,
+    dailyTimeline,
+    activitiesCount,
+    trip: {
+      id: trip.id,
+      name: trip.name,
+      startDate: trip.startDate,
+      endDate: trip.endDate,
+    },
   };
 }
 

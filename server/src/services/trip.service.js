@@ -1,5 +1,7 @@
 import { prisma } from "../config/db.js";
 import { getBudgetSummaryForTripEntity } from "./budget.service.js";
+import { sendEmail } from "../config/brevo.js";
+import { tripCreatedEmail } from "../utils/emailTemplates.js";
 
 export async function listTrips(userId) {
   return prisma.trip.findMany({
@@ -7,6 +9,7 @@ export async function listTrips(userId) {
     orderBy: { startDate: "desc" },
     include: {
       stops: {
+        orderBy: { order: "asc" },
         include: {
           city: true,
           activities: {
@@ -30,6 +33,14 @@ export async function createTrip(userId, payload) {
       userId,
     },
   });
+  const owner = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { name: true, email: true },
+  });
+  if (owner?.email) {
+    const mail = tripCreatedEmail(owner.name, trip.name, trip.startDate, []);
+    void sendEmail(owner.email, mail.subject, mail.html);
+  }
   return trip;
 }
 

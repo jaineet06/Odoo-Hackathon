@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { body, query } from "express-validator";
+import { body, param, query } from "express-validator";
 import * as cityController from "../controllers/city.controller.js";
 import { authenticate } from "../middleware/auth.middleware.js";
 import { requireAdmin } from "../middleware/rbac.middleware.js";
@@ -20,6 +20,10 @@ router.get(
   cityController.searchCities,
 );
 
+router.get("/:cityId/weather", [param("cityId").isInt()], validate, cityController.getCityWeather);
+
+router.get("/:cityId", [param("cityId").isInt()], validate, cityController.getCityById);
+
 router.post(
   "/",
   authenticate,
@@ -31,6 +35,8 @@ router.post(
     body("costIndex").optional().isFloat(),
     body("popularity").optional().isInt(),
     body("imageUrl").optional({ nullable: true }),
+    body("latitude").optional({ nullable: true }).isFloat(),
+    body("longitude").optional({ nullable: true }).isFloat(),
   ],
   validate,
   cityController.createCity,

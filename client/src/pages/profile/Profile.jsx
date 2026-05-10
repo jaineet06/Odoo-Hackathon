@@ -183,7 +183,12 @@ export default function Profile() {
         <p className="text-sm text-muted-soft">Unique cities from trips you own.</p>
         <div className="grid gap-6 md:grid-cols-2">
           {(profile?.savedDestinations || []).map((c) => (
-            <CityCard key={c.id} city={c} onAdd={() => (window.location.href = "/cities")} />
+            <CityCard
+              key={c.id}
+              className="mx-auto w-full max-w-[280px]"
+              city={c}
+              onAdd={() => (window.location.href = "/cities")}
+            />
           ))}
         </div>
       </section>

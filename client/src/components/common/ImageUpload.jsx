@@ -14,6 +14,8 @@ export function ImageUpload({
   onUpload,
   className,
   disabled,
+  uploadIcon: UploadIcon = Upload,
+  emptyHint = "Drop or click",
 }) {
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -73,8 +75,8 @@ export function ImageUpload({
         <img src={value} alt="" className={cn("h-full w-full object-cover", isCircle ? "rounded-full" : "")} />
       ) : (
         <div className="flex flex-col items-center gap-1 p-4 text-center text-xs text-muted-soft">
-          <Upload className="h-6 w-6 text-brand" />
-          <span>Drop or click</span>
+          <UploadIcon className="h-7 w-7 text-brand" />
+          {emptyHint ? <span>{emptyHint}</span> : null}
         </div>
       )}
       {busy ? (

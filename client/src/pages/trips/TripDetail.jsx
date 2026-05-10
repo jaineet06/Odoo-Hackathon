@@ -1,21 +1,25 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { CalendarRange, Eye, Map, Pencil } from "lucide-react";
+import { CalendarRange, Eye, FileDown, Map, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button.jsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs.jsx";
 import { Card, CardContent } from "@/components/ui/card.jsx";
 import { Skeleton } from "@/components/ui/skeleton.jsx";
 import ItineraryView from "@/pages/itinerary/ItineraryView.jsx";
 import BudgetBreakdown from "@/pages/budget/BudgetBreakdown.jsx";
-import PackingChecklist from "@/pages/packing/PackingChecklist.jsx";
+import { TripPackingTab } from "@/components/trips/TripPackingTab.jsx";
 import TripNotes from "@/pages/notes/TripNotes.jsx";
 import api, { unwrap } from "@/lib/api.js";
 import { useFetch } from "@/hooks/useFetch.js";
 import { formatDateRange } from "@/lib/utils.js";
+import { usePDFExport } from "@/hooks/usePDFExport.js";
+import { AppImage } from "@/components/common/AppImage.jsx";
 
 export default function TripDetail() {
   const { tripId } = useParams();
   const navigate = useNavigate();
+  const [mainTab, setMainTab] = useState("overview");
+  const { exportPDF, exporting } = usePDFExport();
 
   const fetchTrip = useCallback(async () => {
     try {
@@ -30,10 +34,6 @@ export default function TripDetail() {
 
   const { data: trip, loading } = useFetch(fetchTrip, [tripId]);
 
-  const img =
-    trip?.coverImage ||
-    "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600&q=80";
-
   if (loading || !trip) {
     return (
       <div className="space-y-6">
@@ -44,12 +44,19 @@ export default function TripDetail() {
   }
 
   return (
-    <div className="animate-fade-up space-y-8">
+    <div className="page-enter space-y-8">
       <div className="relative overflow-hidden rounded-[20px] border border-stone-200 shadow-card">
         <div className="relative h-56 w-full">
-          <img src={img} alt="" className="h-full w-full object-cover" />
+          <AppImage
+            type="trip"
+            src={trip.coverImage || undefined}
+            alt={trip.name}
+            tripId={trip.id}
+            className="h-full w-full object-cover"
+            wrapperClassName="absolute inset-0 h-full w-full"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-[#1a1a2e]/90 via-[#1a1a2e]/35 to-transparent" />
-          <div className="absolute right-4 top-4 flex flex-wrap gap-2">
+          <div className="absolute right-4 top-4 flex max-w-[calc(100%-1.5rem)] flex-wrap justify-end gap-2">
             <Button asChild variant="secondary" size="sm" className="rounded-xl bg-white/95 shadow-sm">
               <Link to={`/trips/${trip.id}/edit`} className="inline-flex items-center gap-2">
                 <Pencil className="h-4 w-4" /> Edit
@@ -77,24 +84,41 @@ export default function TripDetail() {
         </div>
       </div>
 
-      <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-2 rounded-xl border border-stone-200 bg-white p-2 shadow-sm">
-          <TabsTrigger value="overview" className="rounded-lg">
-            Overview
-          </TabsTrigger>
-          <TabsTrigger value="itinerary" className="rounded-lg">
-            Itinerary
-          </TabsTrigger>
-          <TabsTrigger value="budget" className="rounded-lg">
-            Budget
-          </TabsTrigger>
-          <TabsTrigger value="packing" className="rounded-lg">
-            Packing
-          </TabsTrigger>
-          <TabsTrigger value="notes" className="rounded-lg">
-            Notes
-          </TabsTrigger>
-        </TabsList>
+      <Tabs value={mainTab} onValueChange={setMainTab} className="space-y-6">
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <TabsList className="flex h-auto min-w-0 flex-1 flex-wrap justify-start gap-2 rounded-xl border border-stone-200 bg-white p-2 shadow-sm">
+            <TabsTrigger value="overview" className="rounded-lg">
+              Overview
+            </TabsTrigger>
+            <TabsTrigger value="itinerary" className="rounded-lg">
+              Itinerary
+            </TabsTrigger>
+            <TabsTrigger value="budget" className="rounded-lg">
+              Budget
+            </TabsTrigger>
+            <TabsTrigger value="packing" className="rounded-lg">
+              Packing
+            </TabsTrigger>
+            <TabsTrigger value="notes" className="rounded-lg">
+              Notes
+            </TabsTrigger>
+          </TabsList>
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            loading={exporting}
+            disabled={exporting}
+            icon={FileDown}
+            className="shrink-0 rounded-xl border-stone-200 font-semibold shadow-sm hover:border-[#2d6a4f]/50 hover:bg-[#f0faf5]"
+            onClick={() => exportPDF(trip.id, trip.name)}
+          >
+            Export PDF
+          </Button>
+        </div>
+        <p className="text-xs text-stone-500">
+          PDF includes itinerary, budget summary, packing list, and trip notes — same file from any tab.
+        </p>
 
         <TabsContent value="overview" className="space-y-6">
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -133,7 +157,7 @@ export default function TripDetail() {
         </TabsContent>
 
         <TabsContent value="packing">
-          <PackingChecklist embedded />
+          <TripPackingTab tripId={trip.id} active={mainTab === "packing"} />
         </TabsContent>
 
         <TabsContent value="notes">

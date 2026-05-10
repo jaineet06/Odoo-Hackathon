@@ -1,16 +1,38 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg: #f8f6f1;
+  --surface: #ffffff;
+  --border: #e5e7eb;
+  --border-light: #f3f4f6;
+  --primary: #2d6a4f;
+  --primary-dark: #1b4332;
+  --primary-light: #52b788;
+  --primary-soft: #f0faf5;
+  --secondary: #e76f51;
+  --secondary-soft: #fff5f3;
+  --accent: #f4a261;
+  --accent-soft: #fff8f0;
+  --text-1: #1a1a2e;
+  --text-2: #6b7280;
+  --text-3: #9ca3af;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.1);
+  --shadow-green: 0 4px 20px rgba(45, 106, 79, 0.15);
+}
+
 @layer base {
-  :root {
-    --page-bg: #f8f6f1;
-    --text-primary: #1a1a2e;
-    --text-secondary: #6b7280;
-    --text-muted: #9ca3af;
-    --brand: #2d6a4f;
-    --brand-light: #52b788;
-    --coral: #e76f51;
+  * {
+    box-sizing: border-box;
   }
 
   html {
@@ -18,14 +40,78 @@
   }
 
   body {
-    @apply min-h-screen font-sans text-ink;
-    background-color: var(--page-bg);
+    margin: 0;
+    padding: 0;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    background-color: var(--bg);
     background-image: radial-gradient(#d1c9b8 1px, transparent 1px);
     background-size: 24px 24px;
+    color: var(--text-1);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Playfair Display", Georgia, serif;
   }
 }
 
 @layer components {
+  .font-display {
+    font-family: "Playfair Display", Georgia, serif;
+  }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+  }
+
+  .card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-light);
+    transform: translateY(-2px);
+  }
+
+  .page-enter {
+    animation: pageEnter 0.4s ease forwards;
+  }
+
+  @keyframes pageEnter {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
   .glass-panel {
     background: rgba(255, 255, 255, 0.7);
     backdrop-filter: blur(20px);
@@ -41,7 +127,7 @@
 
   .card-elevated:hover {
     @apply border-brand-light -translate-y-0.5;
-    box-shadow: 0 8px 30px rgba(45, 106, 79, 0.12);
+    box-shadow: var(--shadow-green);
   }
 
   .passport-stamp {
@@ -49,16 +135,15 @@
     @apply text-[10px] font-bold uppercase leading-tight text-coral;
     @apply border-coral/50 bg-coral/5;
   }
-
-  .font-display {
-    font-family: "Playfair Display", Georgia, serif;
-  }
 }
 
 /* react-phone-input-2 light theme override */
 .react-tel-input .form-control {
-  @apply w-full !rounded-xl !border-stone-200 !bg-input !py-3 !pl-12 !text-stone-800;
+  @apply w-full !h-12 !rounded-xl !border-stone-200 !bg-stone-50 !py-0 !pl-[52px] !text-sm !text-stone-800;
 }
 .react-tel-input .flag-dropdown {
-  @apply !rounded-l-xl !border-stone-200 !bg-input;
+  @apply !h-12 !rounded-l-xl !border-stone-200 !bg-stone-50;
+}
+.react-tel-input .selected-flag {
+  @apply !h-12 !rounded-l-xl hover:!bg-stone-100;
 }

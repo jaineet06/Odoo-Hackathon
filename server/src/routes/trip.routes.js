@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { body } from "express-validator";
 import * as tripController from "../controllers/trip.controller.js";
+import * as pdfController from "../controllers/pdf.controller.js";
 import { authenticate, optionalAuth } from "../middleware/auth.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 
@@ -27,6 +28,8 @@ router.post(
 );
 
 router.post("/:id/clone", tripController.cloneTrip);
+
+router.get("/:id/export/pdf", pdfController.exportTripPdf);
 
 router.get("/:id", tripController.getTrip);
 

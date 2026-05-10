@@ -21,6 +21,8 @@ export async function authenticate(req, res, next) {
         phone: true,
         country: true,
         city: true,
+        bio: true,
+        location: true,
         suspended: true,
       },
     });
@@ -57,6 +59,8 @@ export async function optionalAuth(req, res, next) {
         phone: true,
         country: true,
         city: true,
+        bio: true,
+        location: true,
         suspended: true,
       },
     });

@@ -71,6 +71,56 @@ export async function getAdminStats() {
     .map(([date, count]) => ({ date, count }))
     .sort((a, b) => a.date.localeCompare(b.date));
 
+  const usersJoinedByDayMap = {};
+  const recentUsersForJoin = await prisma.user.findMany({
+    where: { createdAt: { gte: thirtyDaysAgo } },
+    select: { createdAt: true },
+  });
+  for (const u of recentUsersForJoin) {
+    const k = u.createdAt.toISOString().slice(0, 10);
+    usersJoinedByDayMap[k] = (usersJoinedByDayMap[k] || 0) + 1;
+  }
+  const usersJoinedPerDay = Object.entries(usersJoinedByDayMap)
+    .map(([date, count]) => ({ date, count }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const totalPosts = await prisma.post.count();
+  const postsByCategory = await prisma.post.groupBy({
+    by: ["category"],
+    _count: { category: true },
+  });
+  const postsCategoryChart = postsByCategory.map((r) => ({
+    category: r.category,
+    count: r._count.category,
+  }));
+
+  const postsRecent = await prisma.post.findMany({
+    where: { createdAt: { gte: thirtyDaysAgo } },
+    select: { createdAt: true },
+  });
+  const postsPerDayMap = {};
+  for (const p of postsRecent) {
+    const k = p.createdAt.toISOString().slice(0, 10);
+    postsPerDayMap[k] = (postsPerDayMap[k] || 0) + 1;
+  }
+
+  const heatmap = [];
+  const startHeat = new Date(thirtyDaysAgo);
+  startHeat.setHours(0, 0, 0, 0);
+  for (let w = 0; w < 12; w++) {
+    const row = [];
+    for (let d = 0; d < 7; d++) {
+      const cell = new Date(startHeat);
+      cell.setDate(cell.getDate() + w * 7 + d);
+      const key = cell.toISOString().slice(0, 10);
+      const tripC = (tripsPerDayMap[key] || 0) + 0;
+      const postC = postsPerDayMap[key] || 0;
+      const count = tripC + postC;
+      row.push({ date: key, count });
+    }
+    heatmap.push(row);
+  }
+
   const mostPopularCity =
     topCities.length > 0
       ? await prisma.city.findUnique({
@@ -88,6 +138,10 @@ export async function getAdminStats() {
     topActivities,
     tripsPerDay,
     userGrowth,
+    usersJoinedPerDay,
+    totalPosts,
+    postsCategoryChart,
+    heatmap,
   };
 }
 
@@ -130,4 +184,27 @@ export async function suspendUser(userId, suspended) {
 export async function deleteUserAdmin(targetUserId) {
   await prisma.user.delete({ where: { id: targetUserId } });
   return { ok: true };
+}
+
+export async function listCommunityPostsAdmin() {
+  return prisma.post.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 300,
+    include: {
+      user: { select: { id: true, name: true, email: true } },
+      _count: { select: { likes: true, comments: true } },
+    },
+  });
+}
+
+export async function deleteCommunityPostAdmin(postId) {
+  await prisma.post.delete({ where: { id: postId } });
+  return { ok: true };
+}
+
+export async function pinCommunityPostAdmin(postId, isPinned) {
+  return prisma.post.update({
+    where: { id: postId },
+    data: { isPinned: Boolean(isPinned) },
+  });
 }
