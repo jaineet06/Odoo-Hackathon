@@ -4,14 +4,16 @@ import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import "react-phone-input-2/lib/style.css";
 import { AuthProvider } from "@/context/AuthContext.jsx";
+import { ThemeProvider } from "@/context/ThemeContext.jsx";
 import App from "./App.jsx";
 import "@/styles/globals.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <App />
+      <ThemeProvider>
+        <AuthProvider>
+          <App />
         <Toaster
           position="top-right"
           toastOptions={{
@@ -29,7 +31,8 @@ ReactDOM.createRoot(document.getElementById("root")).render(
             },
           }}
         />
-      </AuthProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </React.StrictMode>,
 );
