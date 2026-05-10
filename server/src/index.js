@@ -24,7 +24,7 @@ const PORT = process.env.PORT || 3000;
 const allowedOrigins = new Set([
   "http://localhost:5173",
   "http://localhost:3000",
-  "https://traveloop-trip-planner.vercel.app",
+  process.env.FRONTEND_URL,
   ...(process.env.CORS_ORIGINS
     ? process.env.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean)
     : []),
