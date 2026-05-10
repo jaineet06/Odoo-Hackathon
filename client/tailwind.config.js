@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        sans: ['"Inter"', '"Plus Jakarta Sans"', "system-ui", "sans-serif"],
         display: ['"Playfair Display"', "Georgia", "serif"],
       },
       colors: {

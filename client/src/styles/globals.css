@@ -11,27 +11,70 @@
     --brand: #2d6a4f;
     --brand-light: #52b788;
     --coral: #e76f51;
+    --glow-rgb: 82, 183, 136;
+    --surface-glass: rgba(255, 255, 255, 0.72);
+    --border-glass: rgba(255, 255, 255, 0.85);
+  }
+
+  .dark {
+    --page-bg: #0c1117;
+    --text-primary: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --surface-glass: rgba(24, 32, 42, 0.75);
+    --border-glass: rgba(255, 255, 255, 0.08);
+    --glow-rgb: 82, 183, 136;
   }
 
   html {
-    @apply antialiased;
+    @apply antialiased scroll-smooth;
   }
 
   body {
-    @apply min-h-screen font-sans text-ink;
+    @apply min-h-screen font-sans text-ink transition-colors duration-300;
     background-color: var(--page-bg);
     background-image: radial-gradient(#d1c9b8 1px, transparent 1px);
     background-size: 24px 24px;
+  }
+
+  .dark body {
+    background-image: radial-gradient(rgba(82, 183, 136, 0.06) 1px, transparent 1px);
   }
 }
 
 @layer components {
   .glass-panel {
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--surface-glass);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--border-glass);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  }
+
+  .dark .glass-panel {
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Landing: gradient border cards */
+  .landing-gradient-border {
+    position: relative;
+    border-radius: 1.25rem;
+    background: linear-gradient(
+      135deg,
+      rgba(45, 106, 79, 0.35),
+      rgba(231, 111, 81, 0.25),
+      rgba(82, 183, 136, 0.3)
+    );
+    padding: 1px;
+  }
+
+  .landing-gradient-border > .landing-gradient-inner {
+    border-radius: 1.2rem;
+    background: var(--page-bg);
+  }
+
+  .dark .landing-gradient-border > .landing-gradient-inner {
+    background: #0f1419;
   }
 
   .card-elevated {
