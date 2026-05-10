@@ -51,6 +51,10 @@ app.use("/api/chat", chatRoutes);
 
 app.use(errorMiddleware);
 
+app.get('/', (req, res) => {
+  res.send('Traveloop API is running');
+});
+
 app.listen(PORT, () => {
   console.log(`Traveloop API listening on port ${PORT}`);
 });
