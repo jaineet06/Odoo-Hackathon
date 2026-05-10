@@ -196,7 +196,8 @@ export function PostCard({ post, onTagClick, onLikeUpdate, onFollowUpdate, compa
         ) : null}
 
         {post.tripSummary ? (
-          <div
+          <Link
+            to={`/trips/${post.tripSummary.id}`}
             className="mt-3 flex items-center gap-3 rounded-xl bg-[#f0faf5] p-3"
             onClick={(e) => e.stopPropagation()}
           >
@@ -205,7 +206,7 @@ export function PostCard({ post, onTagClick, onLikeUpdate, onFollowUpdate, compa
               Trip: {post.tripSummary.name}
             </span>
             <span className="text-green-700">→</span>
-          </div>
+          </Link>
         ) : null}
 
         <div
@@ -227,10 +228,18 @@ export function PostCard({ post, onTagClick, onLikeUpdate, onFollowUpdate, compa
               />
               <span className="text-sm text-stone-500">{likeCount}</span>
             </Button>
-            <span className="inline-flex items-center gap-1 text-sm text-stone-500">
-              <MessageCircle className="h-4 w-4 text-stone-400" strokeWidth={2} />
-              {post.commentCount}
-            </span>
+            <Button
+              asChild
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-8 gap-1 border-0 bg-transparent px-1 text-stone-500 shadow-none hover:bg-transparent hover:text-[#2d6a4f]"
+            >
+              <Link to={`/community/posts/${post.id}`}>
+                <MessageCircle className="h-4 w-4 text-stone-400" strokeWidth={2} />
+                {post.commentCount}
+              </Link>
+            </Button>
             <span className="inline-flex items-center gap-1 text-sm text-stone-500">
               <Eye className="h-4 w-4 text-stone-400" strokeWidth={2} />
               {post.views}

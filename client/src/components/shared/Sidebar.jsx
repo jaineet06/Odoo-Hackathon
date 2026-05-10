@@ -1,6 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import {
-  BarChart2,
   Compass,
   Globe,
   LayoutDashboard,
@@ -146,17 +145,6 @@ export function Sidebar() {
         {mainLinks.map((link) => (
           <NavItem key={link.to} {...link} />
         ))}
-
-        {/* Admin Reports Section */}
-        {isAdmin && (
-          <>
-            <hr className="mx-5 my-3 border-stone-200/80" />
-            <p className="mb-1 px-6 text-[11px] font-bold uppercase tracking-[0.16em] text-stone-400">
-              Reports
-            </p>
-            <NavItem to="/admin/analytics" label="Analytics" icon={BarChart2} />
-          </>
-        )}
 
         {/* Account Section */}
         <hr className="mx-5 my-3 border-stone-200/80" />

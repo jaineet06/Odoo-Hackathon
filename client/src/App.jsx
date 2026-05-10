@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "@/components/shared/Layout.jsx";
 import { ProtectedRoute } from "@/components/shared/ProtectedRoute.jsx";
 import { AdminRoute } from "@/components/shared/AdminRoute.jsx";
@@ -23,6 +23,7 @@ import PackingChecklist from "@/pages/packing/PackingChecklist.jsx";
 import TripNotes from "@/pages/notes/TripNotes.jsx";
 import PublicItinerary from "@/pages/share/PublicItinerary.jsx";
 import Profile from "@/pages/profile/Profile.jsx";
+import ProfileNetwork from "@/pages/profile/ProfileNetwork.jsx";
 import Settings from "@/pages/settings/Settings.jsx";
 import AdminDashboard from "@/pages/admin/AdminDashboard.jsx";
 import AdminUsers from "@/pages/admin/AdminUsers.jsx";
@@ -68,6 +69,7 @@ export default function App() {
             <Route path="/community/create" element={<CreatePost />} />
             <Route path="/community/edit/:id" element={<EditPost />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/profile/network" element={<ProfileNetwork />} />
             <Route path="/settings" element={<Settings />} />
           </Route>
         </Route>
@@ -79,7 +81,7 @@ export default function App() {
             <Route path="/admin/cities" element={<AdminCities />} />
             <Route path="/admin/activities" element={<AdminActivities />} />
             <Route path="/admin/posts" element={<AdminPosts />} />
-            <Route path="/admin/analytics" element={<AdminDashboard />} />
+            <Route path="/admin/analytics" element={<Navigate to="/admin" replace />} />
           </Route>
         </Route>
       </Route>

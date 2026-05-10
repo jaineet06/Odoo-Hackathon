@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Trash2 } from "lucide-react";
 import { ImageUpload } from "@/components/common/ImageUpload.jsx";
@@ -190,6 +191,18 @@ export default function Profile() {
               onAdd={() => (window.location.href = "/cities")}
             />
           ))}
+        </div>
+      </section>
+
+      <section className="rounded-[20px] border border-stone-200 bg-white p-6 shadow-card">
+        <h2 className="font-display text-lg font-semibold text-ink">Your network</h2>
+        <p className="mt-1 text-sm text-muted-soft">
+          View and manage your followers and following in one place.
+        </p>
+        <div className="mt-4 flex">
+          <Button asChild variant="outline">
+            <Link to="/profile/network">Open followers & following</Link>
+          </Button>
         </div>
       </section>
 

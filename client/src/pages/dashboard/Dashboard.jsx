@@ -167,9 +167,8 @@ function StatCardPremium({ icon: Icon, value, label, trend, accent }) {
 
 function TripHeroBanner({ trip, status }) {
   const until = daysUntil(trip.startDate);
-  const cities = stopsInOrder(trip)
-    .map((s) => s.city?.name)
-    .filter(Boolean);
+  const stops = stopsInOrder(trip);
+  const cities = stops.map((s) => s.city?.name).filter(Boolean);
 
   const kicker =
     status === "live"
@@ -188,65 +187,64 @@ function TripHeroBanner({ trip, status }) {
             : "Starting soon"
         : `Ended ${formatDate(trip.endDate)}`;
 
-  const gradient =
-    status === "past"
-      ? "from-[#334155] via-[#475569]/80 to-transparent"
-      : "from-[#153426] via-[#1b4332]/80 to-transparent";
-
   return (
-    <div className="relative min-h-[240px] w-full overflow-hidden rounded-[24px] shadow-lg ring-1 ring-black/5">
-      <AppImage
-        type="trip"
-        src={trip.coverImage || undefined}
-        alt={trip.name}
-        tripId={trip.id}
-        className="h-full min-h-[240px] w-full object-cover transition-transform duration-1000 hover:scale-105"
-        wrapperClassName="absolute inset-0 h-full w-full"
-      />
-      <div className={cn("absolute inset-0 bg-gradient-to-r", gradient)} aria-hidden />
-      <div className="absolute inset-0 bg-black/10 mix-blend-overlay" aria-hidden />
-
-      <div className="relative flex min-h-[240px] flex-col justify-between gap-6 p-8 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-xl self-center sm:self-end">
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-white/80">
+    <div className="rounded-[24px] border border-stone-200/70 bg-white p-6 shadow-sm ring-1 ring-stone-100 sm:p-8">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-stone-500">
             <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
             {kicker}
           </p>
-          <h3 className="mt-2 font-display text-3xl font-bold leading-tight text-white drop-shadow-md sm:text-4xl">
+          <h3 className="mt-2 font-display text-3xl font-bold leading-tight text-[#1a1a2e] sm:text-4xl">
             {trip.name}
           </h3>
-          <p className="mt-3 flex items-center gap-2 text-sm font-medium text-white/90">
-            <Calendar className="h-4 w-4 shrink-0 text-amber-warm" />
+          <p className="mt-3 flex items-center gap-2 text-sm font-medium text-stone-600">
+            <Calendar className="h-4 w-4 shrink-0 text-brand" />
             {formatDateRange(trip.startDate, trip.endDate)}
           </p>
-          {cities.length ? (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {cities.slice(0, 6).map((c) => (
-                <span
-                  key={c}
-                  className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white ring-1 ring-white/20 backdrop-blur-md"
-                >
-                  {c}
-                </span>
-              ))}
-            </div>
-          ) : null}
+          <div className="mt-4 flex items-center gap-2 text-sm text-stone-600">
+            <MapPin className="h-4 w-4 shrink-0 text-brand" />
+            <span className="line-clamp-1">
+              {cities.length ? cities.join(" -> ") : "Add stops to build your route"}
+            </span>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {cities.slice(0, 6).map((c) => (
+              <span key={c} className="rounded-full bg-[#f0faf5] px-3 py-1 text-xs font-semibold text-[#245a43] ring-1 ring-[#2d6a4f]/15">
+                {c}
+              </span>
+            ))}
+          </div>
         </div>
 
-        <div className="flex shrink-0 flex-col items-start gap-4 sm:items-end">
-          <span className="inline-flex items-center rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm ring-1 ring-white/30 backdrop-blur-md">
+        <div className="flex shrink-0 flex-col items-start gap-4 lg:items-end">
+          <span className="inline-flex items-center rounded-full bg-stone-100 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-700 ring-1 ring-stone-200">
             {badge}
           </span>
-          <Button
-            asChild
-            variant="outline"
-            size="lg"
-            className="h-11 rounded-full border-white/20 bg-white/10 px-8 font-semibold text-white shadow-xl backdrop-blur-md transition-all hover:bg-white hover:text-ink hover:ring-2 hover:ring-white/50"
-          >
+          <Button asChild variant="outline" size="lg" className="h-11 rounded-full px-7 font-semibold">
             <Link to={`/trips/${trip.id}`}>View Itinerary</Link>
           </Button>
         </div>
       </div>
+
+      {stops.length > 0 ? (
+        <div className="mt-6 flex gap-3 overflow-x-auto pb-1 [scrollbar-width:thin]">
+          {stops.slice(0, 6).map((s, idx) => (
+            <div key={s.id || `${s.city?.id}-${idx}`} className="min-w-[150px] rounded-xl border border-stone-200 bg-stone-50/70 p-2.5">
+              <div className="h-16 w-full overflow-hidden rounded-lg">
+                <AppImage
+                  type="city"
+                  src={s.city?.imageUrl || undefined}
+                  alt={s.city?.name || "City"}
+                  className="h-full w-full object-cover"
+                  wrapperClassName="h-full w-full"
+                />
+              </div>
+              <p className="mt-2 line-clamp-1 text-sm font-semibold text-ink">{s.city?.name || `Stop ${idx + 1}`}</p>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

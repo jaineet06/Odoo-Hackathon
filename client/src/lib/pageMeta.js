@@ -132,6 +132,17 @@ export function getPageMeta(pathname) {
     };
   }
 
+  if (path === "/profile/network") {
+    return {
+      title: "Followers & Following",
+      breadcrumbs: [
+        { label: "Home", to: "/dashboard" },
+        { label: "Profile", to: "/profile" },
+        { label: "Network", to: null },
+      ],
+    };
+  }
+
   if (path === "/settings") {
     return {
       title: "Settings",

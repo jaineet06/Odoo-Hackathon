@@ -15,6 +15,7 @@ import cityRoutes from "./routes/city.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import uploadRoutes from "./routes/upload.routes.js";
 import communityRoutes from "./routes/community.routes.js";
+import chatRoutes from "./routes/chat.routes.js";
 
 import { errorMiddleware } from "./middleware/error.middleware.js";
 
@@ -46,6 +47,7 @@ app.use("/api/stops/:stopId/activities", stopActivityRoutes);
 app.use("/api/cities", cityRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/community", communityRoutes);
+app.use("/api/chat", chatRoutes);
 
 app.use(errorMiddleware);
 

@@ -9,9 +9,11 @@ import {
 
 const router = Router();
 
-router.use(authenticate);
-
+// Avatar upload is intentionally public — it's called during registration
+// before a token exists. Cloudinary itself validates the file type/size.
 router.post("/avatar", avatarUploadMw, uploadAvatar);
-router.post("/trip", tripUploadMw, uploadTripImage);
+
+// Trip cover image upload requires a logged-in user.
+router.post("/trip", authenticate, tripUploadMw, uploadTripImage);
 
 export default router;

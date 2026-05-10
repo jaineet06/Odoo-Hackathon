@@ -13,6 +13,28 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog.jsx";
 
 const INITIAL_REPLY_SHOWN = 2;
 
+function renderCommentWithLinks(text) {
+  const input = String(text || "");
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  const parts = input.split(urlRegex);
+  return parts.map((part, idx) => {
+    if (/^https?:\/\//.test(part)) {
+      return (
+        <a
+          key={`url-${idx}`}
+          href={part}
+          target="_blank"
+          rel="noreferrer"
+          className="break-all text-[#2d6a4f] underline underline-offset-2 hover:text-[#1f513b]"
+        >
+          {part}
+        </a>
+      );
+    }
+    return <span key={`txt-${idx}`}>{part}</span>;
+  });
+}
+
 export function CommentItem({
   comment,
   depth = 0,
@@ -154,7 +176,9 @@ export function CommentItem({
               </div>
             </div>
           ) : (
-            <p className="mt-1 whitespace-pre-wrap text-sm text-stone-700">{comment.content}</p>
+            <p className="mt-1 whitespace-pre-wrap text-sm text-stone-700">
+              {renderCommentWithLinks(comment.content)}
+            </p>
           )}
 
           {!isEditing ? (
@@ -224,7 +248,7 @@ export function CommentItem({
                 placeholder="Write a reply..."
                 submitLabel="Post Reply"
                 replyLabel={`Replying to @${replyHandle}`}
-                submitting={replyBusy || replySubmitting}
+                submitting={replyBusy}
                 onCancel={() => setReplyingTo(null)}
                 onSubmit={async (text) => {
                   setReplyBusy(true);
