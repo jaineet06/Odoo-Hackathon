@@ -4,6 +4,12 @@ import { toast } from 'react-hot-toast'
 const SESSION_KEY = 'traveloop_chat'
 const MAX_MESSAGES = 20
 
+function normalizeApiBase(url) {
+  const trimmed = (url || '').trim().replace(/\/+$/, '')
+  if (!trimmed) return 'http://localhost:3000/api'
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`
+}
+
 export const useChat = () => {
   const [messages, setMessages] = useState(() => {
     try {
@@ -59,7 +65,7 @@ export const useChat = () => {
           content: m.content,
         }))
 
-        const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
+        const baseURL = normalizeApiBase(import.meta.env.VITE_API_URL)
 
         const response = await fetch(`${baseURL}/chat`, {
           method: 'POST',
