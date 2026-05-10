@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --page-bg: #f8f6f1;
+    --text-primary: #1a1a2e;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+    --brand: #2d6a4f;
+    --brand-light: #52b788;
+    --coral: #e76f51;
+  }
+
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply min-h-screen font-sans text-ink;
+    background-color: var(--page-bg);
+    background-image: radial-gradient(#d1c9b8 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  }
+
+  .card-elevated {
+    @apply bg-surface border border-border-soft rounded-[20px] shadow-card;
+    @apply transition-all duration-300 ease-out;
+  }
+
+  .card-elevated:hover {
+    @apply border-brand-light -translate-y-0.5;
+    box-shadow: 0 8px 30px rgba(45, 106, 79, 0.12);
+  }
+
+  .passport-stamp {
+    @apply inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-dashed;
+    @apply text-[10px] font-bold uppercase leading-tight text-coral;
+    @apply border-coral/50 bg-coral/5;
+  }
+
+  .font-display {
+    font-family: "Playfair Display", Georgia, serif;
+  }
+}
+
+/* react-phone-input-2 light theme override */
+.react-tel-input .form-control {
+  @apply w-full !rounded-xl !border-stone-200 !bg-input !py-3 !pl-12 !text-stone-800;
+}
+.react-tel-input .flag-dropdown {
+  @apply !rounded-l-xl !border-stone-200 !bg-input;
+}
