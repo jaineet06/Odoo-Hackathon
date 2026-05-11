@@ -26,7 +26,9 @@ import { cn } from "@/lib/utils.js";
 const LEFT_IMAGE =
   "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800&q=85&auto=format&fit=crop";
 
-const countryOptions = countryList.getData().map((c) => ({ value: c.code, label: c.name }));
+const countryOptions = countryList
+  .getData()
+  .map((c) => ({ value: c.code, label: c.name }));
 
 function passwordStrength(pw) {
   if (!pw) return { label: "Weak", width: 4, barClass: "bg-red-500" };
@@ -83,8 +85,8 @@ export default function AuthSplit() {
   const isRegister = location.pathname === "/register";
   const { login, register, user } = useAuth();
 
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
+  const [loginEmail, setLoginEmail] = useState("user@traveloop.com");
+  const [loginPassword, setLoginPassword] = useState("Test@1234");
   const [showLoginPw, setShowLoginPw] = useState(false);
   const [loginErrors, setLoginErrors] = useState({});
   const [loginSubmitting, setLoginSubmitting] = useState(false);
@@ -104,11 +106,16 @@ export default function AuthSplit() {
   const [regSubmitting, setRegSubmitting] = useState(false);
 
   const strength = useMemo(() => passwordStrength(password), [password]);
-  const cityOptions = useMemo(() => citiesForCountry(country?.label || ""), [country]);
+  const cityOptions = useMemo(
+    () => citiesForCountry(country?.label || ""),
+    [country]
+  );
 
   useEffect(() => {
     if (user) {
-      navigate(location.state?.from?.pathname || "/dashboard", { replace: true });
+      navigate(location.state?.from?.pathname || "/dashboard", {
+        replace: true,
+      });
     }
   }, [user, navigate, location.state]);
 
@@ -127,7 +134,9 @@ export default function AuthSplit() {
     try {
       await login(loginEmail.trim(), loginPassword);
       toast.success("Welcome back!");
-      navigate(location.state?.from?.pathname || "/dashboard", { replace: true });
+      navigate(location.state?.from?.pathname || "/dashboard", {
+        replace: true,
+      });
     } catch (err) {
       toast.error(err.response?.data?.message || "Invalid credentials");
     } finally {
@@ -174,11 +183,15 @@ export default function AuthSplit() {
           style={{ backgroundImage: `url(${LEFT_IMAGE})` }}
           aria-hidden
         />
-        <div className="absolute inset-0 bg-[rgba(27,67,50,0.75)]" aria-hidden />
+        <div
+          className="absolute inset-0 bg-[rgba(27,67,50,0.75)]"
+          aria-hidden
+        />
         <div className="relative z-10 flex flex-1 flex-col px-10 pb-10 pt-16">
           <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
             <p className="max-w-md font-display text-[28px] font-medium italic leading-snug text-white">
-              “Go where you feel most alive — we&apos;ll keep the plan quietly in order.”
+              “Go where you feel most alive — we&apos;ll keep the plan quietly
+              in order.”
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-2">
@@ -202,7 +215,9 @@ export default function AuthSplit() {
               to="/login"
               className={cn(
                 "flex-1 rounded-lg py-2.5 text-center text-sm font-semibold transition-all duration-200",
-                !isRegister ? "bg-white text-brand shadow-sm" : "text-muted-soft hover:text-ink",
+                !isRegister
+                  ? "bg-white text-brand shadow-sm"
+                  : "text-muted-soft hover:text-ink"
               )}
             >
               Log in
@@ -211,7 +226,9 @@ export default function AuthSplit() {
               to="/register"
               className={cn(
                 "flex-1 rounded-lg py-2.5 text-center text-sm font-semibold transition-all duration-200",
-                isRegister ? "bg-white text-brand shadow-sm" : "text-muted-soft hover:text-ink",
+                isRegister
+                  ? "bg-white text-brand shadow-sm"
+                  : "text-muted-soft hover:text-ink"
               )}
             >
               Create account
@@ -256,7 +273,11 @@ export default function AuthSplit() {
                         autoComplete="email"
                       />
                     </div>
-                    {loginErrors.email ? <p className="text-xs font-medium text-red-600">{loginErrors.email}</p> : null}
+                    {loginErrors.email ? (
+                      <p className="text-xs font-medium text-red-600">
+                        {loginErrors.email}
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="space-y-2">
@@ -276,9 +297,15 @@ export default function AuthSplit() {
                         type="button"
                         className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted-soft transition-colors hover:bg-stone-100 hover:text-ink"
                         onClick={() => setShowLoginPw(!showLoginPw)}
-                        aria-label={showLoginPw ? "Hide password" : "Show password"}
+                        aria-label={
+                          showLoginPw ? "Hide password" : "Show password"
+                        }
                       >
-                        {showLoginPw ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+                        {showLoginPw ? (
+                          <EyeOff className="h-[18px] w-[18px]" />
+                        ) : (
+                          <Eye className="h-[18px] w-[18px]" />
+                        )}
                       </button>
                     </div>
                     <div className="flex justify-end">
@@ -291,11 +318,17 @@ export default function AuthSplit() {
                       </button>
                     </div>
                     {loginErrors.password ? (
-                      <p className="text-xs font-medium text-red-600">{loginErrors.password}</p>
+                      <p className="text-xs font-medium text-red-600">
+                        {loginErrors.password}
+                      </p>
                     ) : null}
                   </div>
 
-                  <Button type="submit" className="h-12 w-full font-semibold shadow-md" disabled={loginSubmitting}>
+                  <Button
+                    type="submit"
+                    className="h-12 w-full font-semibold shadow-md"
+                    disabled={loginSubmitting}
+                  >
                     {loginSubmitting ? "Signing in…" : "Log in"}
                   </Button>
                 </form>
@@ -331,7 +364,9 @@ export default function AuthSplit() {
                 <h1 className="font-display text-[32px] font-semibold leading-tight tracking-tight text-ink">
                   Start your journey
                 </h1>
-                <p className="mt-2 text-sm text-muted-soft">Create your account — we&apos;ll handle the details.</p>
+                <p className="mt-2 text-sm text-muted-soft">
+                  Create your account — we&apos;ll handle the details.
+                </p>
 
                 <form className="mt-8 space-y-6" onSubmit={onRegisterSubmit}>
                   <div className="flex justify-center">
@@ -364,7 +399,12 @@ export default function AuthSplit() {
 
                     <div className="space-y-2 md:col-span-1">
                       <Label>Phone</Label>
-                      <PhoneInput country="in" value={phone} onChange={setPhone} inputClass="!w-full !rounded-xl" />
+                      <PhoneInput
+                        country="in"
+                        value={phone}
+                        onChange={setPhone}
+                        inputClass="!w-full !rounded-xl"
+                      />
                     </div>
 
                     <div className="space-y-2 md:col-span-2">
@@ -432,7 +472,9 @@ export default function AuthSplit() {
                             type="button"
                             className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted-soft transition-colors hover:bg-stone-100 hover:text-ink"
                             onClick={() => setShowRegPw(!showRegPw)}
-                            aria-label={showRegPw ? "Hide password" : "Show password"}
+                            aria-label={
+                              showRegPw ? "Hide password" : "Show password"
+                            }
                           >
                             {showRegPw ? (
                               <EyeOff className="h-[18px] w-[18px]" />
@@ -447,7 +489,7 @@ export default function AuthSplit() {
                           <div
                             className={cn(
                               "h-full rounded-full transition-[width] duration-500 ease-out",
-                              strength.barClass,
+                              strength.barClass
                             )}
                             style={{ width: `${strength.width}%` }}
                           />
@@ -457,7 +499,7 @@ export default function AuthSplit() {
                             "min-w-[3.25rem] text-right text-xs font-semibold",
                             strength.label === "Weak" && "text-red-600",
                             strength.label === "Fair" && "text-amber-600",
-                            strength.label === "Strong" && "text-brand",
+                            strength.label === "Strong" && "text-brand"
                           )}
                         >
                           {strength.label}
@@ -481,7 +523,9 @@ export default function AuthSplit() {
                           type="button"
                           className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted-soft transition-colors hover:bg-stone-100 hover:text-ink"
                           onClick={() => setShowRegConfirmPw(!showRegConfirmPw)}
-                          aria-label={showRegConfirmPw ? "Hide password" : "Show password"}
+                          aria-label={
+                            showRegConfirmPw ? "Hide password" : "Show password"
+                          }
                         >
                           {showRegConfirmPw ? (
                             <EyeOff className="h-[18px] w-[18px]" />
@@ -494,15 +538,28 @@ export default function AuthSplit() {
                   </div>
 
                   <div className="flex items-start gap-3 rounded-2xl border border-stone-200 bg-stone-50/80 p-4">
-                    <Checkbox id="terms" checked={terms} onCheckedChange={(v) => setTerms(Boolean(v))} />
-                    <Label htmlFor="terms" className="cursor-pointer text-sm leading-relaxed text-muted-soft">
+                    <Checkbox
+                      id="terms"
+                      checked={terms}
+                      onCheckedChange={(v) => setTerms(Boolean(v))}
+                    />
+                    <Label
+                      htmlFor="terms"
+                      className="cursor-pointer text-sm leading-relaxed text-muted-soft"
+                    >
                       I agree to the{" "}
                       <span className="font-medium text-ink">Terms</span> &{" "}
-                      <span className="font-medium text-ink">Privacy Policy</span>
+                      <span className="font-medium text-ink">
+                        Privacy Policy
+                      </span>
                     </Label>
                   </div>
 
-                  <Button type="submit" className="h-12 w-full font-semibold shadow-md" disabled={regSubmitting}>
+                  <Button
+                    type="submit"
+                    className="h-12 w-full font-semibold shadow-md"
+                    disabled={regSubmitting}
+                  >
                     {regSubmitting ? "Creating account…" : "Create account"}
                   </Button>
                 </form>
@@ -525,13 +582,20 @@ export default function AuthSplit() {
       <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
         <DialogContent className="border-stone-200 bg-white sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-display text-xl">Reset password</DialogTitle>
+            <DialogTitle className="font-display text-xl">
+              Reset password
+            </DialogTitle>
             <DialogDescription className="text-muted-soft">
-              Password reset via email is coming soon. For demo accounts, use Test@1234 or contact your admin.
+              Password reset via email is coming soon. For demo accounts, use
+              Test@1234 or contact your admin.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => setForgotOpen(false)}>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setForgotOpen(false)}
+            >
               Close
             </Button>
           </DialogFooter>
